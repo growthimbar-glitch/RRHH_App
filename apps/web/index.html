@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaborAr</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='16' font-weight='bold' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+
+  <!-- APP SHELL (sidebar + main) -->
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="app-sidebar">
+    <div class="sidebar-header" onclick="navigate('dashboard')">
+      Labor<span>Ar</span>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="nav-sec-label">Principal</div>
+      <button class="nav-btn" data-nav="dashboard" onclick="navigate('dashboard')">
+        <div class="nav-ico" style="background:rgba(99,102,241,.12);color:#6366f1"><i data-lucide="layout-dashboard"></i></div>
+        Dashboard
+      </button>
+      <button class="nav-btn" data-nav="empleados" onclick="navigate('empleados')">
+        <div class="nav-ico" style="background:rgba(99,102,241,.12);color:#6366f1"><i data-lucide="users"></i></div>
+        Empleados
+        <span class="ch-badge unread" id="emp-count-badge" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" data-nav="asistencia" onclick="navigate('asistencia')">
+        <div class="nav-ico" style="background:rgba(22,163,74,.12);color:#16a34a"><i data-lucide="calendar-check"></i></div>
+        Asistencia
+      </button>
+      <button class="nav-btn" data-nav="horarios" onclick="navigate('horarios')">
+        <div class="nav-ico" style="background:rgba(245,158,11,.12);color:#d97706"><i data-lucide="clock"></i></div>
+        Horarios
+      </button>
+      <button class="nav-btn" data-nav="recursos" onclick="navigate('recursos')">
+        <div class="nav-ico" style="background:rgba(139,92,246,.12);color:#7c3aed"><i data-lucide="folder-open"></i></div>
+        Recursos
+      </button>
+      <button class="nav-btn" data-nav="flujos" onclick="navigate('flujos')">
+        <div class="nav-ico" style="background:rgba(99,102,241,.12);color:#6366f1"><i data-lucide="zap"></i></div>
+        Flujos
+      </button>
+      <div class="nav-sec-label" style="margin-top:8px">Análisis</div>
+      <button class="nav-btn" data-nav="analytics" onclick="navigate('analytics')">
+        <div class="nav-ico" style="background:rgba(99,102,241,.12);color:#6366f1"><i data-lucide="bar-chart-2"></i></div>
+        Analytics
+      </button>
+      <button class="nav-btn" data-nav="alertas" onclick="navigate('alertas')">
+        <div class="nav-ico" style="background:rgba(239,68,68,.12);color:#dc2626"><i data-lucide="alert-triangle"></i></div>
+        Alertas
+        <span class="ch-badge unread" style="margin-left:auto">3</span>
+      </button>
+      <button class="nav-btn" data-nav="reportes" onclick="navigate('reportes')">
+        <div class="nav-ico" style="background:rgba(99,102,241,.12);color:#6366f1"><i data-lucide="file-text"></i></div>
+        Reportes
+      </button>
+      <div class="nav-sec-label" style="margin-top:8px">Config</div>
+      <button class="nav-btn" data-nav="integraciones" onclick="navigate('integraciones')">
+        <div class="nav-ico" style="background:rgba(99,102,241,.12);color:#6366f1"><i data-lucide="plug"></i></div>
+        Integraciones
+      </button>
+      <button class="nav-btn" data-nav="ajustes" onclick="navigate('ajustes')">
+        <div class="nav-ico" style="background:rgba(99,102,241,.12);color:#6366f1"><i data-lucide="settings"></i></div>
+        Ajustes
+      </button>
+    </div>
+<div class="sidebar-user" id="sb-user-row">
+      <div class="u-avatar" id="sb-avatar" style="background:#6366f1">LM</div>
+      <div class="u-info">
+        <div class="u-name" id="sb-name">Laura Méndez</div>
+        <div class="u-role" id="sb-role">HR Manager</div>
+      </div>
+      <button class="btn-icon" onclick="openModal('logout-confirm')" title="Cerrar sesión"><i data-lucide="log-out"></i></button>
+    </div>
+  </aside>
+
+  <!-- OVERLAY MÓVIL -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page app-page active">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Dashboard</h1>
+          <p id="dash-date">Cargando fecha...</p>
+        </div>
+        <div class="topbar-right"><button class="menu-toggle" id="menu-toggle"
+            onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+          <input class="tb-search" id="dash-search" placeholder="Buscar..." oninput="searchEmpleados(this.value,true)">
+          <div class="notif-btn" onclick="openModal('notificaciones')" style="cursor:pointer">🔔<div class="notif-dot"></div></div>
+          <button class="tb-btn" onclick="openModal('nuevo-empleado')">+ Nuevo empleado</button>
+
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">En onboarding activo</span><span class="kpi-icon">👥</span>
+            </div>
+            <div class="kpi-value">12</div>
+            <div class="kpi-delta up">↑ +3 vs semana pasada</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Completitud promedio</span><span class="kpi-icon">📊</span>
+            </div>
+            <div class="kpi-value">74<span style="font-size:1.2rem;color:var(--muted)">%</span></div>
+            <div class="kpi-delta up">↑ +8% este mes</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Tiempo promedio</span><span class="kpi-icon">⏱️</span></div>
+            <div class="kpi-value">8.2<span style="font-size:1rem;color:var(--muted)"> días</span></div>
+            <div class="kpi-delta up">↓ 5 días menos</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Riesgo de fallo en la tarea</span><span class="kpi-icon">⚠️</span></div>
+            <div class="kpi-value" style="color:var(--warn)">2</div>
+            <div class="kpi-delta down">↑ Requieren atención</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Empleados en onboarding</h3><button class="view-all" onclick="navigate('empleados')">Ver todos
+                →</button>
+            </div>
+            <div class="card-body" style="padding:0 1.5rem">
+              <table class="emp-table">
+                <thead>
+                  <tr>
+                    <th>Empleado</th>
+                    <th>Estado</th>
+                    <th>Progreso</th>
+                    <th>Día</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="emp-name">
+                        <div class="emp-av c1">AG</div>
+                        <div class="emp-info">
+                          <div class="n">Ana García</div>
+                          <div class="r">Diseño UX</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="status-pill s-active">Activo</span></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:0.5rem">
+                        <div class="progress-bar">
+                          <div class="progress-fill" style="width:82%"></div>
+                        </div><span style="font-size:0.7rem;color:var(--muted)">82%</span>
+                      </div>
+                    </td>
+                    <td><span class="day-badge">Día 4</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="emp-name">
+                        <div class="emp-av c2">MR</div>
+                        <div class="emp-info">
+                          <div class="n">Matías Ruiz</div>
+                          <div class="r">Backend Dev</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="status-pill s-active">Activo</span></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:0.5rem">
+                        <div class="progress-bar">
+                          <div class="progress-fill" style="width:61%"></div>
+                        </div><span style="font-size:0.7rem;color:var(--muted)">61%</span>
+                      </div>
+                    </td>
+                    <td><span class="day-badge">Día 7</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="emp-name">
+                        <div class="emp-av c3">SL</div>
+                        <div class="emp-info">
+                          <div class="n">Sofía López</div>
+                          <div class="r">Marketing</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="status-pill s-pending">Pendiente</span></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:0.5rem">
+                        <div class="progress-bar">
+                          <div class="progress-fill warn" style="width:35%"></div>
+                        </div><span style="font-size:0.7rem;color:var(--muted)">35%</span>
+                      </div>
+                    </td>
+                    <td><span class="day-badge">Día 9</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="emp-name">
+                        <div class="emp-av c4">CF</div>
+                        <div class="emp-info">
+                          <div class="n">Carlos Flores</div>
+                          <div class="r">Ventas</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="status-pill s-risk">En riesgo</span></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:0.5rem">
+                        <div class="progress-bar">
+                          <div class="progress-fill low" style="width:18%"></div>
+                        </div><span style="font-size:0.7rem;color:var(--muted)">18%</span>
+                      </div>
+                    </td>
+                    <td><span class="day-badge">Día 12</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="emp-name">
+                        <div class="emp-av c5">PV</div>
+                        <div class="emp-info">
+                          <div class="n">Paula Vera</div>
+                          <div class="r">Finanzas</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="status-pill s-active">Activo</span></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:0.5rem">
+                        <div class="progress-bar">
+                          <div class="progress-fill" style="width:95%"></div>
+                        </div><span style="font-size:0.7rem;color:var(--muted)">95%</span>
+                      </div>
+                    </td>
+                    <td><span class="day-badge">Día 2</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Actividad reciente</h3>
+            </div>
+            <div class="card-body" style="padding:0 1.5rem">
+              <div class="act-item" style="cursor:pointer" onclick="verActividad(this)">
+                <div class="act-dot green"></div>
+                <div>
+                  <div class="act-text"><strong>Ana García</strong> completó el módulo de bienvenida</div>
+                  <div class="act-time">hace 12 min</div>
+                </div>
+              </div>
+              <div class="act-item" style="cursor:pointer" onclick="verActividad(this)">
+                <div class="act-dot yellow"></div>
+                <div>
+                  <div class="act-text"><strong>Carlos Flores</strong> lleva 3 días sin actividad</div>
+                  <div class="act-time">hace 1 hora · Alerta automática</div>
+                </div>
+              </div>
+              <div class="act-item" style="cursor:pointer" onclick="verActividad(this)">
+                <div class="act-dot green"></div>
+                <div>
+                  <div class="act-text"><strong>Matías Ruiz</strong> firmó su contrato digitalmente</div>
+                  <div class="act-time">hace 3 horas</div>
+                </div>
+              </div>
+              <div class="act-item" style="cursor:pointer" onclick="verActividad(this)">
+                <div class="act-dot yellow"></div>
+                <div>
+                  <div class="act-text"><strong>Sofía López</strong> aún no completó el perfil</div>
+                  <div class="act-time">hace 5 horas</div>
+                </div>
+              </div>
+              <div class="act-item" style="cursor:pointer" onclick="verActividad(this)">
+                <div class="act-dot green"></div>
+                <div>
+                  <div class="act-text">Nuevo empleado incorporado: <strong>Roberto Díaz</strong></div>
+                  <div class="act-time">ayer · Desde Workday</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <h3>Ingresos esta semana</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-bars">
+                <div class="bar-col" onclick="selectBarDay(this,'Lunes',2)" style="cursor:pointer">
+                  <div class="bar" style="height:35%"></div><span class="bar-lbl">L</span>
+                </div>
+                <div class="bar-col" onclick="selectBarDay(this,'Martes',3)" style="cursor:pointer">
+                  <div class="bar" style="height:60%"></div><span class="bar-lbl">M</span>
+                </div>
+                <div class="bar-col" onclick="selectBarDay(this,'Miércoles',1)" style="cursor:pointer">
+                  <div class="bar" style="height:45%"></div><span class="bar-lbl">Mi</span>
+                </div>
+                <div class="bar-col bar-col-selected" onclick="selectBarDay(this,'Jueves',4)" style="cursor:pointer">
+                  <div class="bar active" style="height:80%"></div><span class="bar-lbl">J</span>
+                </div>
+                <div class="bar-col" onclick="selectBarDay(this,'Viernes',2)" style="cursor:pointer">
+                  <div class="bar" style="height:55%"></div><span class="bar-lbl">V</span>
+                </div>
+                <div class="bar-col" onclick="selectBarDay(this,'Sábado',0)" style="cursor:pointer">
+                  <div class="bar" style="height:20%"></div><span class="bar-lbl">S</span>
+                </div>
+                <div class="bar-col" onclick="selectBarDay(this,'Domingo',0)" style="cursor:pointer">
+                  <div class="bar" style="height:10%"></div><span class="bar-lbl">D</span>
+                </div>
+              </div>
+              <div id="bar-day-info" style="font-size:0.72rem;color:var(--muted);margin-top:0.8rem">5 ingresos esta semana · +2 vs anterior · <span id="bar-day-label" style="color:var(--accent)">Jueves seleccionado: 4 ingresos</span></div>
+              <div id="bar-day-detail" style="display:none;margin-top:.7rem;background:var(--bg2,#fafaf7);border:1px solid var(--border,#e2e8f0);border-radius:8px;padding:.8rem 1rem;font-size:.78rem;color:var(--text)"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Estado del equipo</h3>
+            </div>
+            <div class="card-body">
+              <div class="ring-container">
+                <svg width="90" height="90" viewBox="0 0 90 90">
+                  <circle cx="45" cy="45" r="35" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12" />
+                  <circle cx="45" cy="45" r="35" fill="none" stroke="#00e5a0" stroke-width="12"
+                    stroke-dasharray="131.9 219.9" stroke-dashoffset="54.97" stroke-linecap="round"
+                    transform="rotate(-90 45 45)" />
+                  <circle cx="45" cy="45" r="35" fill="none" stroke="#f59e0b" stroke-width="12"
+                    stroke-dasharray="43.96 219.9" stroke-dashoffset="-76.93" stroke-linecap="round"
+                    transform="rotate(-90 45 45)" />
+                  <circle cx="45" cy="45" r="35" fill="none" stroke="#ef4444" stroke-width="12"
+                    stroke-dasharray="21.98 219.9" stroke-dashoffset="-120.89" stroke-linecap="round"
+                    transform="rotate(-90 45 45)" />
+                  <text x="45" y="49" text-anchor="middle" fill="white" font-size="14" font-family="Syne"
+                    font-weight="800">12</text>
+                </svg>
+                <div class="ring-legend">
+                  <div class="ring-item ring-item-clickable" onclick="verGrupoEmpleados('activos')" style="cursor:pointer">
+                    <div class="ring-dot" style="background:var(--accent)"></div><span
+                      class="ring-item-label">Activos</span><span class="ring-item-val">7</span>
+                  </div>
+                  <div class="ring-item ring-item-clickable" onclick="verGrupoEmpleados('pendientes')" style="cursor:pointer">
+                    <div class="ring-dot" style="background:var(--warn)"></div><span
+                      class="ring-item-label">Pendientes</span><span class="ring-item-val">3</span>
+                  </div>
+                  <div class="ring-item ring-item-clickable" onclick="verGrupoEmpleados('riesgo')" style="cursor:pointer">
+                    <div class="ring-dot" style="background:var(--red)"></div><span class="ring-item-label">En
+                      riesgo</span><span class="ring-item-val">2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Alertas activas</h3><span class="sb-badge warn">3</span>
+            </div>
+            <div class="card-body" style="padding:1rem 1.2rem">
+              <div class="alert-list">
+                <div class="alert-item crit">
+                  <div class="alert-icon">🔴</div>
+                  <div class="alert-text">
+                    <div class="title">Carlos Flores — Riesgo alto</div>
+                    <div class="desc">Sin actividad 3 días. Día 12 de onboarding.</div>
+                  </div>
+                </div>
+                <div class="alert-item">
+                  <div class="alert-icon">🟡</div>
+                  <div class="alert-text">
+                    <div class="title">Sofía López — Perfil incompleto</div>
+                    <div class="desc">Faltan datos bancarios y contrato.</div>
+                  </div>
+                </div>
+                <div class="alert-item info">
+                  <div class="alert-icon">🔵</div>
+                  <div class="alert-text">
+                    <div class="title">3 empleados inician el lunes</div>
+                    <div class="desc">Flujos pre-onboarding pendientes de activar.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- EMPLEADOS -->
+  <div id="page-empleados" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Empleados</h1>
+          <p>12 en onboarding activo · 3 completados este mes</p>
+        </div>
+        <div class="topbar-right"><button class="menu-toggle" id="menu-toggle"
+            onclick="toggleSidebar()"><span></span><span></span><span></span></button><input class="tb-search" id="emp-search" placeholder="Buscar empleado..." oninput="searchEmpleados(this.value)"><button class="tb-btn" onclick="openModal('nuevo-empleado')">+ Agregar empleado</button></div>
+      </div>
+      <div class="content">
+        <div class="filters">
+          <button class="filter-btn active" onclick="filterEmps(this,'all')">Todos</button>
+          <button class="filter-btn" onclick="filterEmps(this,'activo')">Activos</button>
+          <button class="filter-btn" onclick="filterEmps(this,'pendiente')">Pendientes</button>
+          <button class="filter-btn" onclick="filterEmps(this,'riesgo')">En riesgo</button>
+          <div class="filter-sep"></div>
+          <button class="filter-btn" onclick="filterEmps(this,'rrhh')">RRHH</button>
+          <button class="filter-btn" onclick="filterEmps(this,'resp-social')">Resp. Social</button>
+          <button class="filter-btn" onclick="filterEmps(this,'producto')">Desarrollo de Producto</button>
+          <button class="filter-btn" onclick="filterEmps(this,'ventas')">Ventas</button>
+          <button class="filter-btn" onclick="filterEmps(this,'Diseño UX')">Diseño UX</button>
+          <button class="filter-btn" onclick="filterEmps(this,'marketing')">Marketing</button>
+          <button class="filter-btn" onclick="filterEmps(this,'legal')">Legal y Finanzas</button>
+          <button class="filter-btn" onclick="filterEmps(this,'comunicacion')">Comunicación</button>
+        </div>
+        <div class="card">
+          <table class="emp-table-full" style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr>
+                <th style="padding:.75rem 1rem .75rem 1.5rem;white-space:nowrap">Empleado</th>
+                <th style="padding:.75rem 1rem;white-space:nowrap">Área</th>
+                <th style="padding:.75rem 1rem;white-space:nowrap">Estado</th>
+                <th style="padding:.75rem 1rem;white-space:nowrap">Progreso</th>
+                <th style="padding:.75rem .75rem;white-space:nowrap">Día</th>
+                <th style="padding:.75rem 1rem;white-space:nowrap">Cumpleaños</th>
+                <th style="padding:.75rem 1rem;white-space:nowrap">Ingreso</th>
+                <th style="padding:.75rem 1.5rem .75rem 0;white-space:nowrap"></th>
+              </tr>
+            </thead>
+            <tbody id="emp-tbody">
+              <tr id="emp-empty-row"><td colspan="8" style="text-align:center;padding:3rem;color:var(--muted);font-size:.85rem">
+                <div style="font-size:2rem;margin-bottom:.5rem">👥</div>
+                <div style="font-weight:600;margin-bottom:.25rem">No hay empleados aún</div>
+                <div style="font-size:.75rem">Agregá el primer empleado con el botón + Agregar empleado</div>
+              </td></tr></tbody>
+          </table>
+          <div class="pagination">
+            <span class="pag-info">Mostrando 0 de 0 empleados</span>
+            <div class="pag-btns">
+              <button class="pag-btn active" onclick="pagEmpleados(1)">1</button>
+              <button class="pag-btn" onclick="pagEmpleados(2)">2</button>
+              <button class="pag-btn" onclick="pagEmpleados(2)">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- ASISTENCIA -->
+  <div id="page-asistencia" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Asistencia</h1>
+          <p id="asistencia-date">Seguimiento de presencia del equipo</p>
+        </div>
+        <div class="topbar-right">
+          <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+          <div class="period-tabs" id="asistencia-view-tabs">
+            <button class="ptab active" onclick="asistenciaVista(this,'semana')">Semana</button>
+            <button class="ptab" onclick="asistenciaVista(this,'mes')">Mes</button>
+          </div>
+          <input class="tb-search" placeholder="🔍 Buscar empleado..." oninput="filtrarAsistencia(this.value)">
+          <button class="tb-btn" id="btn-marcar-entrada" onclick="marcarAsistencia('entrada')" style="background:#16a34a;border-color:#16a34a">Marcar Entrada</button>
+          <button class="tb-btn" id="btn-marcar-salida" onclick="marcarAsistencia('salida')" style="background:#dc2626;border-color:#dc2626">Marcar Salida</button>
+          <button class="tb-btn" onclick="openModal('registrar-asistencia')">+ Registrar</button>
+        </div>
+      </div>
+      <div class="content">
+        <!-- KPIs asistencia -->
+        <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.2rem">
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Presentes hoy</span><span class="kpi-icon">✅</span></div>
+            <div class="kpi-value" style="color:#16a34a">8</div>
+            <div class="kpi-delta up">↑ 7 presencial · 1 remoto</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Ausentes</span><span class="kpi-icon">❌</span></div>
+            <div class="kpi-value" style="color:#dc2626">2</div>
+            <div class="kpi-delta down">↓ 1 con aviso · 1 sin aviso</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Tasa de asistencia</span><span class="kpi-icon">📊</span></div>
+            <div class="kpi-value">80<span style="font-size:1rem;color:var(--muted)">%</span></div>
+            <div class="kpi-delta up">↑ vs 74% semana pasada</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Horas trabajadas hoy</span><span class="kpi-icon">⏱️</span></div>
+            <div class="kpi-value">64<span style="font-size:1rem;color:var(--muted)">h</span></div>
+            <div class="kpi-delta up">Promedio: 8h por persona</div>
+          </div>
+        </div>
+
+        <!-- Vista semanal -->
+        <div id="asistencia-semana-view">
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-header">
+              <h3>Asistencia esta semana</h3>
+              <div style="display:flex;gap:.5rem;align-items:center">
+                <span class="asist-legend presencial">Presencial</span>
+                <span class="asist-legend remoto">Remoto</span>
+                <span class="asist-legend ausente">Ausente</span>
+                <span class="asist-legend libre">Libre/Feriado</span>
+              </div>
+            </div>
+            <div class="card-body" style="overflow-x:auto">
+              <table class="asistencia-table" id="asistencia-weekly-table">
+                <thead>
+                  <tr>
+                    <th style="width:200px">Empleado</th>
+                    <th class="dia-col">Lun</th>
+                    <th class="dia-col">Mar</th>
+                    <th class="dia-col">Mié</th>
+                    <th class="dia-col">Jue</th>
+                    <th class="dia-col">Vie</th>
+                    <th style="text-align:center;width:64px">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="asistencia-tbody">
+                  <tr>
+                    <td><div class="emp-name-cell"><div class="av c1" style="width:30px;height:30px;font-size:.6rem;flex-shrink:0">AG</div><div class="emp-info"><div class="n">Ana García</div><div class="e">Diseño UX</div></div></div></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Ana García','Lun')">P</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Ana García','Mar')">P</span></td>
+                    <td><span class="asist-pill remoto"    onclick="verAsistenciaDetalle('Ana García','Mié')">R</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Ana García','Jue')">P</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Ana García','Vie')">P</span></td>
+                    <td style="text-align:center"><span class="asist-total">40h</span></td>
+                  </tr>
+                  <tr>
+                    <td><div class="emp-name-cell"><div class="av c2" style="width:30px;height:30px;font-size:.6rem;flex-shrink:0">MR</div><div class="emp-info"><div class="n">Matías Ruiz</div><div class="e">Backend Dev</div></div></div></td>
+                    <td><span class="asist-pill presencial"  onclick="verAsistenciaDetalle('Matías Ruiz','Lun')">P</span></td>
+                    <td><span class="asist-pill ausente con-aviso" onclick="verAsistenciaDetalle('Matías Ruiz','Mar')">A</span></td>
+                    <td><span class="asist-pill presencial"  onclick="verAsistenciaDetalle('Matías Ruiz','Mié')">P</span></td>
+                    <td><span class="asist-pill remoto"      onclick="verAsistenciaDetalle('Matías Ruiz','Jue')">R</span></td>
+                    <td><span class="asist-pill presencial"  onclick="verAsistenciaDetalle('Matías Ruiz','Vie')">P</span></td>
+                    <td style="text-align:center"><span class="asist-total">32h</span></td>
+                  </tr>
+                  <tr>
+                    <td><div class="emp-name-cell"><div class="av c3" style="width:30px;height:30px;font-size:.6rem;flex-shrink:0">SL</div><div class="emp-info"><div class="n">Sofía López</div><div class="e">Marketing</div></div></div></td>
+                    <td><span class="asist-pill remoto"     onclick="verAsistenciaDetalle('Sofía López','Lun')">R</span></td>
+                    <td><span class="asist-pill remoto"     onclick="verAsistenciaDetalle('Sofía López','Mar')">R</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Sofía López','Mié')">P</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Sofía López','Jue')">P</span></td>
+                    <td><span class="asist-pill ausente sin-aviso" onclick="verAsistenciaDetalle('Sofía López','Vie')">A</span></td>
+                    <td style="text-align:center"><span class="asist-total">32h</span></td>
+                  </tr>
+                  <tr>
+                    <td><div class="emp-name-cell"><div class="av c4" style="width:30px;height:30px;font-size:.6rem;flex-shrink:0">CF</div><div class="emp-info"><div class="n">Carlos Flores</div><div class="e">Ventas</div></div></div></td>
+                    <td><span class="asist-pill ausente sin-aviso" onclick="verAsistenciaDetalle('Carlos Flores','Lun')">A</span></td>
+                    <td><span class="asist-pill ausente sin-aviso" onclick="verAsistenciaDetalle('Carlos Flores','Mar')">A</span></td>
+                    <td><span class="asist-pill presencial"        onclick="verAsistenciaDetalle('Carlos Flores','Mié')">P</span></td>
+                    <td><span class="asist-pill presencial"        onclick="verAsistenciaDetalle('Carlos Flores','Jue')">P</span></td>
+                    <td><span class="asist-pill presencial"        onclick="verAsistenciaDetalle('Carlos Flores','Vie')">P</span></td>
+                    <td style="text-align:center"><span class="asist-total" style="color:var(--warn)">24h</span></td>
+                  </tr>
+                  <tr>
+                    <td><div class="emp-name-cell"><div class="av c5" style="width:30px;height:30px;font-size:.6rem;flex-shrink:0">PV</div><div class="emp-info"><div class="n">Paula Vera</div><div class="e">Finanzas</div></div></div></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Paula Vera','Lun')">P</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Paula Vera','Mar')">P</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Paula Vera','Mié')">P</span></td>
+                    <td><span class="asist-pill libre"      onclick="verAsistenciaDetalle('Paula Vera','Jue')">L</span></td>
+                    <td><span class="asist-pill presencial" onclick="verAsistenciaDetalle('Paula Vera','Vie')">P</span></td>
+                    <td style="text-align:center"><span class="asist-total">32h</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Resumen por área -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Asistencia por área esta semana</h3></div>
+              <div class="card-body">
+                <div class="asist-area-list">
+                  <div class="asist-area-row">
+                    <span class="asist-area-name">Diseño UX</span>
+                    <div class="asist-area-bar-wrap"><div class="asist-area-bar" style="width:100%"></div></div>
+                    <span class="asist-area-pct">100%</span>
+                  </div>
+                  <div class="asist-area-row">
+                    <span class="asist-area-name">Backend Dev</span>
+                    <div class="asist-area-bar-wrap"><div class="asist-area-bar" style="width:80%"></div></div>
+                    <span class="asist-area-pct">80%</span>
+                  </div>
+                  <div class="asist-area-row">
+                    <span class="asist-area-name">Marketing</span>
+                    <div class="asist-area-bar-wrap"><div class="asist-area-bar warn" style="width:80%"></div></div>
+                    <span class="asist-area-pct">80%</span>
+                  </div>
+                  <div class="asist-area-row">
+                    <span class="asist-area-name">Ventas</span>
+                    <div class="asist-area-bar-wrap"><div class="asist-area-bar danger" style="width:60%"></div></div>
+                    <span class="asist-area-pct">60%</span>
+                  </div>
+                  <div class="asist-area-row">
+                    <span class="asist-area-name">Finanzas</span>
+                    <div class="asist-area-bar-wrap"><div class="asist-area-bar" style="width:90%"></div></div>
+                    <span class="asist-area-pct">90%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Incidencias de la semana</h3></div>
+              <div class="card-body" style="padding:.8rem 1.2rem">
+                <div class="incidencia-item crit">
+                  <span class="incid-icon">⚠️</span>
+                  <div class="incid-body">
+                    <div class="incid-name">Carlos Flores</div>
+                    <div class="incid-desc">2 ausencias sin aviso — Lunes y Martes</div>
+                  </div>
+                  <button class="act-btn primary" onclick="openModal('registrar-asistencia')">Gestionar</button>
+                </div>
+                <div class="incidencia-item warn">
+                  <span class="incid-icon">📋</span>
+                  <div class="incid-body">
+                    <div class="incid-name">Sofía López</div>
+                    <div class="incid-desc">1 ausencia sin aviso — Viernes</div>
+                  </div>
+                  <button class="act-btn" onclick="openModal('registrar-asistencia')">Gestionar</button>
+                </div>
+                <div class="incidencia-item ok">
+                  <span class="incid-icon">✅</span>
+                  <div class="incid-body">
+                    <div class="incid-name">Matías Ruiz</div>
+                    <div class="incid-desc">1 ausencia justificada — Martes</div>
+                  </div>
+                  <button class="act-btn" onclick="openModal('ver-justificacion')">Ver aviso</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- HORARIOS -->
+  <div id="page-horarios" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Horarios</h1>
+          <p>Franjas horarias y roles por área</p>
+        </div>
+        <div class="topbar-right">
+          <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+          <div class="filters" style="margin:0;flex-wrap:nowrap">
+            <button class="filter-btn active" onclick="filtrarHorarioArea(this,'all')">Todas las áreas</button>
+            <button class="filter-btn" onclick="filtrarHorarioArea(this,'rrhh')">RRHH</button>
+            <button class="filter-btn" onclick="filtrarHorarioArea(this,'ventas')">Ventas</button>
+            <button class="filter-btn" onclick="filtrarHorarioArea(this,'marketing')">Marketing</button>
+            <button class="filter-btn" onclick="filtrarHorarioArea(this,'producto')">Producto</button>
+            <button class="filter-btn" onclick="filtrarHorarioArea(this,'legal')">Legal</button>
+          </div>
+          <button class="tb-btn" onclick="openModal('editar-horario')">+ Editar horario</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="horarios-grid" id="horarios-grid">
+
+          <!-- RRHH -->
+          <div class="horario-card" data-area="rrhh">
+            <div class="horario-card-hdr" style="background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(99,102,241,.05))">
+              <div class="horario-area-badge" style="background:rgba(99,102,241,.15);color:#6366f1">RRHH</div>
+              <div class="horario-time-badge">🕗 09:00 — 18:00</div>
+            </div>
+            <div class="horario-card-body">
+              <div class="horario-role-section">
+                <div class="horario-role-label">Responsable principal</div>
+                <div class="horario-role-desc">Gestión de incorporaciones, legajos y bienestar del equipo. Atención a empleados de 09:00 a 17:00.</div>
+              </div>
+              <div class="horario-empleados">
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Laura Méndez','RRHH')">
+                  <div class="av c1" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">LM</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Laura Méndez</div>
+                    <div class="horario-emp-role">HR Manager</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–18:00</div>
+                </div>
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Javier Romero','RRHH')">
+                  <div class="av c2" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">JR</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Javier Romero</div>
+                    <div class="horario-emp-role">HRBP</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–18:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VENTAS -->
+          <div class="horario-card" data-area="ventas">
+            <div class="horario-card-hdr" style="background:linear-gradient(135deg,rgba(22,163,74,.1),rgba(22,163,74,.04))">
+              <div class="horario-area-badge" style="background:rgba(22,163,74,.15);color:#16a34a">Ventas</div>
+              <div class="horario-time-badge">🕗 08:00 — 17:00</div>
+            </div>
+            <div class="horario-card-body">
+              <div class="horario-role-section">
+                <div class="horario-role-label">Responsabilidades del área</div>
+                <div class="horario-role-desc">Prospección, demos y cierre de cuentas enterprise LATAM. Reuniones con clientes de 09:00 a 14:00. Follow-up de 14:00 a 17:00.</div>
+              </div>
+              <div class="horario-empleados">
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Carlos Flores','Ventas')">
+                  <div class="av c4" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">CF</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Carlos Flores</div>
+                    <div class="horario-emp-role">Sales Executive</div>
+                  </div>
+                  <div class="horario-emp-time">08:00–17:00</div>
+                </div>
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Diego Morel','Ventas')">
+                  <div class="av c6" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">DM</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Diego Morel</div>
+                    <div class="horario-emp-role">SDR</div>
+                  </div>
+                  <div class="horario-emp-time">08:00–17:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MARKETING -->
+          <div class="horario-card" data-area="marketing">
+            <div class="horario-card-hdr" style="background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(245,158,11,.04))">
+              <div class="horario-area-badge" style="background:rgba(245,158,11,.15);color:#d97706">Marketing</div>
+              <div class="horario-time-badge">🕙 10:00 — 19:00</div>
+            </div>
+            <div class="horario-card-body">
+              <div class="horario-role-section">
+                <div class="horario-role-label">Responsabilidades del área</div>
+                <div class="horario-role-desc">Gestión de contenido, campañas y marca. Reunión de equipo martes y jueves 10:00–11:00. Entregables hasta las 18:00.</div>
+              </div>
+              <div class="horario-empleados">
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Sofía López','Marketing')">
+                  <div class="av c3" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">SL</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Sofía López</div>
+                    <div class="horario-emp-role">Content Manager</div>
+                  </div>
+                  <div class="horario-emp-time">10:00–19:00</div>
+                </div>
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Carla Pérez','Marketing')">
+                  <div class="av c7" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">CP</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Carla Pérez</div>
+                    <div class="horario-emp-role">Social Media</div>
+                  </div>
+                  <div class="horario-emp-time">10:00–19:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESARROLLO DE PRODUCTO -->
+          <div class="horario-card" data-area="producto">
+            <div class="horario-card-hdr" style="background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(139,92,246,.04))">
+              <div class="horario-area-badge" style="background:rgba(139,92,246,.15);color:#7c3aed">Producto</div>
+              <div class="horario-time-badge">🕘 09:00 — 18:00</div>
+            </div>
+            <div class="horario-card-body">
+              <div class="horario-role-section">
+                <div class="horario-role-label">Responsabilidades del área</div>
+                <div class="horario-role-desc">Diseño, desarrollo y roadmap del producto. Daily standup a las 09:30. Sprint planning los lunes. Releases los viernes.</div>
+              </div>
+              <div class="horario-empleados">
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Roberto Díaz','Producto')">
+                  <div class="av c6" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">RD</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Roberto Díaz</div>
+                    <div class="horario-emp-role">Product Manager</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–18:00</div>
+                </div>
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Ana García','Producto')">
+                  <div class="av c1" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">AG</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Ana García</div>
+                    <div class="horario-emp-role">UX Designer</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–18:00</div>
+                </div>
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Matías Ruiz','Backend Dev')">
+                  <div class="av c2" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">MR</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Matías Ruiz</div>
+                    <div class="horario-emp-role">Backend Developer</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–18:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEGAL Y FINANZAS -->
+          <div class="horario-card" data-area="legal">
+            <div class="horario-card-hdr" style="background:linear-gradient(135deg,rgba(220,38,38,.08),rgba(220,38,38,.03))">
+              <div class="horario-area-badge" style="background:rgba(220,38,38,.12);color:#dc2626">Legal y Finanzas</div>
+              <div class="horario-time-badge">🕘 09:00 — 17:30</div>
+            </div>
+            <div class="horario-card-body">
+              <div class="horario-role-section">
+                <div class="horario-role-label">Responsabilidades del área</div>
+                <div class="horario-role-desc">Contratos, compliance y gestión financiera. Cierre contable los últimos 3 días hábiles de cada mes. Atención interna 09:00–16:00.</div>
+              </div>
+              <div class="horario-empleados">
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Romina Castro','Legal')">
+                  <div class="av c8" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">RC</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Romina Castro</div>
+                    <div class="horario-emp-role">Legal Counsel</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–17:30</div>
+                </div>
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Paula Vera','Finanzas')">
+                  <div class="av c5" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">PV</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Paula Vera</div>
+                    <div class="horario-emp-role">Finance Analyst</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–17:30</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESPONSABILIDAD SOCIAL -->
+          <div class="horario-card" data-area="resp-social">
+            <div class="horario-card-hdr" style="background:linear-gradient(135deg,rgba(20,184,166,.1),rgba(20,184,166,.04))">
+              <div class="horario-area-badge" style="background:rgba(20,184,166,.15);color:#0f766e">Resp. Social</div>
+              <div class="horario-time-badge">🕙 10:00 — 18:00</div>
+            </div>
+            <div class="horario-card-body">
+              <div class="horario-role-section">
+                <div class="horario-role-label">Responsabilidades del área</div>
+                <div class="horario-role-desc">Programas de voluntariado, sustentabilidad e impacto social. Coordinación con ONGs y medición de KPIs de impacto.</div>
+              </div>
+              <div class="horario-empleados">
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Valeria Ríos','Resp. Social')">
+                  <div class="av" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0;background:#0d9488;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800">VR</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Valeria Ríos</div>
+                    <div class="horario-emp-role">CSR Manager</div>
+                  </div>
+                  <div class="horario-emp-time">10:00–18:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMUNICACIÓN INTERNA -->
+          <div class="horario-card" data-area="comunicacion">
+            <div class="horario-card-hdr" style="background:linear-gradient(135deg,rgba(236,72,153,.1),rgba(236,72,153,.04))">
+              <div class="horario-area-badge" style="background:rgba(236,72,153,.12);color:#be185d">Comunicación</div>
+              <div class="horario-time-badge">🕘 09:00 — 18:00</div>
+            </div>
+            <div class="horario-card-body">
+              <div class="horario-role-section">
+                <div class="horario-role-label">Responsabilidades del área</div>
+                <div class="horario-role-desc">Newsletter interno, cultura organizacional, eventos y comunicación corporativa. Publicaciones semanales los miércoles.</div>
+              </div>
+              <div class="horario-empleados">
+                <div class="horario-emp-row" onclick="verEmpleadoHorario('Lucas Torres','Comunicación')">
+                  <div class="av c7" style="width:26px;height:26px;font-size:.58rem;flex-shrink:0">LT</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="horario-emp-name">Lucas Torres</div>
+                    <div class="horario-emp-role">Internal Comms</div>
+                  </div>
+                  <div class="horario-emp-time">09:00–18:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- RECURSOS -->
+  <div id="page-recursos" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Recursos</h1>
+          <p>Guías, manuales y materiales por área</p>
+        </div>
+        <div class="topbar-right">
+          <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+          <input class="tb-search" placeholder="🔍 Buscar recurso..." oninput="filtrarRecursos(this.value)">
+          <button class="tb-btn" onclick="openModal('subir-recurso')">↑ Subir archivo</button>
+        </div>
+      </div>
+      <div class="content">
+        <!-- KPI -->
+        <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.4rem">
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Total archivos</span><span class="kpi-icon">📁</span></div>
+            <div class="kpi-value" id="recursos-total">0</div>
+            <div class="kpi-delta up">En la biblioteca</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Áreas cubiertas</span><span class="kpi-icon">🏢</span></div>
+            <div class="kpi-value">7</div>
+            <div class="kpi-delta up">Todas las áreas</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Más consultado</span><span class="kpi-icon">⭐</span></div>
+            <div class="kpi-value" style="font-size:1rem">Guía Beneficios</div>
+            <div class="kpi-delta up">Ventas · 47 vistas</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">Actualizado</span><span class="kpi-icon">🔄</span></div>
+            <div class="kpi-value" style="font-size:1rem">Hoy</div>
+            <div class="kpi-delta up">Última subida</div>
+          </div>
+        </div>
+
+        <!-- Filtros área -->
+        <div class="filters" style="margin-bottom:1.2rem">
+          <button class="filter-btn active" onclick="filtrarRecursosArea(this,'all')">Todos</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'General')">General</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'RRHH')">RRHH</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'Ventas')">Ventas</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'Marketing')">Marketing</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'Producto')">Producto</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'Legal y Finanzas')">Legal y Finanzas</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'Responsabilidad Social')">Resp. Social</button>
+          <button class="filter-btn" onclick="filtrarRecursosArea(this,'Comunicación')">Comunicación</button>
+        </div>
+
+        <!-- Grid recursos -->
+        <div class="recursos-grid" id="recursos-grid">
+
+          <!-- Archivos por defecto -->
+          <div class="recurso-card" data-area="General" data-nombre="manual onboarding general">
+            <div class="recurso-card-icon" style="background:rgba(99,102,241,.1);color:#6366f1">📘</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Manual de Onboarding General</div>
+              <div class="recurso-meta">General · PDF · 2.4 MB</div>
+              <div class="recurso-desc">Guía completa del proceso de incorporación para todos los roles. Incluye checklist de primeros días, accesos y contactos clave.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag">Onboarding</span>
+                <span class="recurso-tag">Obligatorio</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <div class="recurso-card" data-area="Ventas" data-nombre="guía beneficios ventas">
+            <div class="recurso-card-icon" style="background:rgba(22,163,74,.1);color:#16a34a">💰</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Guía de Beneficios — Ventas</div>
+              <div class="recurso-meta">Ventas · PDF · 1.1 MB</div>
+              <div class="recurso-desc">Comisiones, bonos por performance, cobertura médica y beneficios exclusivos para el equipo de ventas. Actualizado Q1 2026.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag ventas">Ventas</span>
+                <span class="recurso-tag">Beneficios</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <div class="recurso-card" data-area="RRHH" data-nombre="política vacaciones licencias">
+            <div class="recurso-card-icon" style="background:rgba(99,102,241,.1);color:#6366f1">🏖️</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Política de Vacaciones y Licencias</div>
+              <div class="recurso-meta">RRHH · PDF · 856 KB</div>
+              <div class="recurso-desc">Todo sobre días de vacaciones, licencias especiales, permisos y procedimiento para solicitarlos. Válido para Argentina.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag">RRHH</span>
+                <span class="recurso-tag">Políticas</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <div class="recurso-card" data-area="General" data-nombre="código de conducta ética">
+            <div class="recurso-card-icon" style="background:rgba(245,158,11,.1);color:#d97706">⚖️</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Código de Conducta y Ética</div>
+              <div class="recurso-meta">General · PDF · 1.8 MB</div>
+              <div class="recurso-desc">Valores corporativos, normas de comportamiento, política antiharassment y canales de denuncia.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag">General</span>
+                <span class="recurso-tag">Obligatorio</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <div class="recurso-card" data-area="Marketing" data-nombre="brand guidelines manual marca">
+            <div class="recurso-card-icon" style="background:rgba(236,72,153,.1);color:#be185d">🎨</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Brand Guidelines & Manual de Marca</div>
+              <div class="recurso-meta">Marketing · PDF · 4.2 MB</div>
+              <div class="recurso-desc">Paleta de colores, tipografías, uso del logo, tono de comunicación y ejemplos de piezas gráficas aprobadas.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag">Marketing</span>
+                <span class="recurso-tag">Diseño</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <div class="recurso-card" data-area="Legal y Finanzas" data-nombre="política gastos reembolsos">
+            <div class="recurso-card-icon" style="background:rgba(220,38,38,.1);color:#dc2626">🧾</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Política de Gastos y Reembolsos</div>
+              <div class="recurso-meta">Legal y Finanzas · PDF · 620 KB</div>
+              <div class="recurso-desc">Qué gastos se reembolsan, límites por categoría, formularios y plazos de rendición mensual.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag">Legal y Finanzas</span>
+                <span class="recurso-tag">Finanzas</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <div class="recurso-card" data-area="Producto" data-nombre="guía accesos sistemas herramientas">
+            <div class="recurso-card-icon" style="background:rgba(139,92,246,.1);color:#7c3aed">🔑</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Guía de Accesos y Sistemas</div>
+              <div class="recurso-meta">Producto · PDF · 3.1 MB</div>
+              <div class="recurso-desc">Cómo acceder a GitHub, Jira, Figma, Slack y demás herramientas. Incluye guía de configuración del entorno de desarrollo.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag">Producto</span>
+                <span class="recurso-tag">IT</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <div class="recurso-card" data-area="Responsabilidad Social" data-nombre="programas voluntariado impacto">
+            <div class="recurso-card-icon" style="background:rgba(20,184,166,.1);color:#0f766e">🌱</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre">Programas de Voluntariado e Impacto</div>
+              <div class="recurso-meta">Resp. Social · PDF · 980 KB</div>
+              <div class="recurso-desc">Calendario de actividades, cómo sumarse a los programas de voluntariado y cómo medir el impacto de las iniciativas.</div>
+              <div class="recurso-tags">
+                <span class="recurso-tag">RSE</span>
+                <span class="recurso-tag">Voluntariado</span>
+              </div>
+            </div>
+            <div class="recurso-actions">
+              <button class="recurso-btn" onclick="verRecurso(this)">Ver</button>
+              <button class="recurso-btn dl" onclick="descargarRecurso(this)">↓</button>
+            </div>
+          </div>
+
+          <!-- Zona de upload pendiente -->
+          <div class="recurso-card recurso-upload-pending" onclick="openModal('subir-recurso')" style="cursor:pointer;border-style:dashed;opacity:.65">
+            <div class="recurso-card-icon" style="background:rgba(0,0,0,.04);color:var(--muted)">+</div>
+            <div class="recurso-card-body">
+              <div class="recurso-nombre" style="color:var(--muted)">Subir nuevo archivo</div>
+              <div class="recurso-meta">Hacé click para agregar un recurso</div>
+              <div class="recurso-desc">PDF, DOCX, XLSX, PPT — máx 20 MB por archivo.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Lista archivos subidos dinámicamente -->
+        <div id="recursos-uploads-section" style="display:none;margin-top:1.5rem">
+          <div class="card">
+            <div class="card-header">
+              <h3>Archivos subidos por vos</h3>
+              <span id="recursos-upload-count" style="font-size:.75rem;color:var(--muted)">0 archivos</span>
+            </div>
+            <div id="recursos-uploads-list" style="padding:.5rem 1.2rem 1rem"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FLUJOS -->
+  <div id="page-flujos" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Flujos de onboarding</h1>
+          <p>6 flujos activos · 3 en borrador</p>
+        </div>
+        <div class="topbar-right"><button class="menu-toggle" id="menu-toggle"
+            onclick="toggleSidebar()"><span></span><span></span><span></span></button><button class="tb-btn ghost" onclick="openModal('importar-flujo')">Importar</button><button class="tb-btn" onclick="openModal('nuevo-flujo')">+ Nuevo flujo</button></div>
+      </div>
+      <div class="content">
+        <div class="pipeline-section">
+          <h3>Pipeline general · Semana actual</h3>
+          <div class="pipeline">
+            <div class="pipe-stage">
+              <div class="pipe-box"><span class="pipe-emoji">📋</span>
+                <div class="pipe-name">Pre-onboarding</div>
+                <div class="pipe-count">3</div>
+                <div class="pipe-label">empleados</div>
+              </div>
+            </div>
+            <div class="pipe-stage">
+              <div class="pipe-box"><span class="pipe-emoji">👋</span>
+                <div class="pipe-name">Bienvenida</div>
+                <div class="pipe-count">5</div>
+                <div class="pipe-label">empleados</div>
+              </div>
+            </div>
+            <div class="pipe-stage">
+              <div class="pipe-box"><span class="pipe-emoji">📚</span>
+                <div class="pipe-name">Capacitación</div>
+                <div class="pipe-count">4</div>
+                <div class="pipe-label">empleados</div>
+              </div>
+            </div>
+            <div class="pipe-stage">
+              <div class="pipe-box"><span class="pipe-emoji">🔗</span>
+                <div class="pipe-name">Integración</div>
+                <div class="pipe-count">2</div>
+                <div class="pipe-label">empleados</div>
+              </div>
+            </div>
+            <div class="pipe-stage">
+              <div class="pipe-box"><span class="pipe-emoji">✅</span>
+                <div class="pipe-name">Completado</div>
+                <div class="pipe-count">8</div>
+                <div class="pipe-label">este mes</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flows-layout">
+          <div class="flows-list-panel" id="flows-list-panel">
+            <div class="flow-card selectable" onclick="selectFlujo(this,'general')" data-flujo="general">
+              <div class="flow-card-header"><div><div class="flow-title">Onboarding General</div><div class="flow-sub">Para todos los roles · 14 pasos</div></div><span class="pill p-green">Activo</span></div>
+              <div class="flow-body"><div class="flow-steps">
+                <div class="step-row"><div class="step-dot sd-done">✓</div><span class="step-label">Bienvenida y accesos</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-done">✓</div><span class="step-label">Documentación RRHH</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-active">→</div><span class="step-label">Capacitación inicial</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">4</div><span class="step-label dim">Primera evaluación</span></div>
+              </div><div class="flow-meta"><span class="flow-count">0 empleados activos</span><span class="pill p-green">Activo</span></div></div>
+            </div>
+            <div class="flow-card selectable" onclick="selectFlujo(this,'ventas')" data-flujo="ventas">
+              <div class="flow-card-header"><div><div class="flow-title">Ventas &amp; Comercial</div><div class="flow-sub">SDR, AE, Ventas · 12 pasos</div></div><span class="pill p-yellow">Revisión</span></div>
+              <div class="flow-body"><div class="flow-steps">
+                <div class="step-row"><div class="step-dot sd-done">✓</div><span class="step-label">Cultura y producto</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-active">→</div><span class="step-label">CRM y herramientas</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">3</div><span class="step-label dim">Shadowing</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">4</div><span class="step-label dim">Primera llamada</span></div>
+              </div><div class="flow-meta"><span class="flow-count">0 empleados activos</span><span class="pill p-yellow">Revisión</span></div></div>
+            </div>
+            <div class="flow-card selectable" onclick="selectFlujo(this,'rrhh')" data-flujo="rrhh">
+              <div class="flow-card-header"><div><div class="flow-title">RRHH</div><div class="flow-sub">Gestión de personas · 10 pasos</div></div><span class="pill p-green">Activo</span></div>
+              <div class="flow-body"><div class="flow-steps">
+                <div class="step-row"><div class="step-dot sd-done">✓</div><span class="step-label">Bienvenida</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-active">→</div><span class="step-label">Herramientas RRHH</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">3</div><span class="step-label dim">Políticas internas</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">4</div><span class="step-label dim">Primer proyecto</span></div>
+              </div><div class="flow-meta"><span class="flow-count">0 empleados activos</span><span class="pill p-green">Activo</span></div></div>
+            </div>
+            <div class="flow-card selectable" onclick="selectFlujo(this,'marketing')" data-flujo="marketing">
+              <div class="flow-card-header"><div><div class="flow-title">Marketing &amp; Comunicación</div><div class="flow-sub">CMO, Social, Contenido · 10 pasos</div></div><span class="pill p-blue">Borrador</span></div>
+              <div class="flow-body"><div class="flow-steps">
+                <div class="step-row"><div class="step-dot sd-pending">1</div><span class="step-label dim">Brief de marca</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">2</div><span class="step-label dim">Herramientas creativas</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">3</div><span class="step-label dim">Roadmap de contenido</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">4</div><span class="step-label dim">Primer entregable</span></div>
+              </div><div class="flow-meta"><span class="flow-count">Sin activar</span><span class="pill p-blue">Borrador</span></div></div>
+            </div>
+            <div class="flow-card selectable" onclick="selectFlujo(this,'legal')" data-flujo="legal">
+              <div class="flow-card-header"><div><div class="flow-title">Legal &amp; Finanzas</div><div class="flow-sub">Legal, Compliance, Finanzas · 11 pasos</div></div><span class="pill p-green">Activo</span></div>
+              <div class="flow-body"><div class="flow-steps">
+                <div class="step-row"><div class="step-dot sd-done">✓</div><span class="step-label">Normativas internas</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-active">→</div><span class="step-label">Sistemas contables</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">3</div><span class="step-label dim">Auditoría inicial</span></div>
+                <div class="step-connector"></div>
+                <div class="step-row"><div class="step-dot sd-pending">4</div><span class="step-label dim">Primer reporte</span></div>
+              </div><div class="flow-meta"><span class="flow-count">0 empleados activos</span><span class="pill p-green">Activo</span></div></div>
+            </div>
+            <div class="flow-card selectable" onclick="openModal('nuevo-flujo')" style="border-style:dashed;opacity:0.55">
+              <div class="flow-card-header"><div><div class="flow-title">+ Nuevo flujo</div><div class="flow-sub">Creá un flujo personalizado</div></div></div>
+              <div class="flow-body" style="display:flex;align-items:center;justify-content:center;min-height:80px;font-size:2rem;color:var(--muted)">✚</div>
+            </div>
+          </div>
+          <div class="flow-detail-panel" id="flow-detail-panel" style="display:none">
+            <button class="tb-btn ghost" onclick="closeFlujoDetail()" style="margin-bottom:1rem">← Volver</button>
+            <div class="card">
+              <div class="card-header">
+                <div><h3 id="flow-detail-title"></h3><p id="flow-detail-sub" style="font-size:.78rem;color:var(--muted);margin-top:.2rem"></p></div>
+              </div>
+              <div id="flow-emp-list" style="padding:1rem 1.5rem 1.5rem">
+                <div style="text-align:center;padding:2rem;color:var(--muted);font-size:.83rem">
+                  <div style="font-size:1.8rem;margin-bottom:.5rem">👤</div>
+                  No hay empleados asignados a este flujo aún.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+
+  <!-- ANALYTICS -->
+  <div id="page-analytics" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Analytics</h1>
+          <p id="analytics-date">Datos actualizados ahora</p>
+        </div>
+        <div class="topbar-right">
+          <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+          <div class="period-tabs">
+            <button class="ptab" onclick="setPeriod(this,'7D')">7D</button>
+            <button class="ptab active" onclick="setPeriod(this,'30D')">30D</button>
+            <button class="ptab" onclick="setPeriod(this,'90D')">90D</button>
+          </div>
+          <button class="tb-btn ghost" onclick="exportarAnalytics()">Exportar</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="analytics-kpi-row">
+          <div class="an-kpi"><div class="an-kpi-left"><div class="an-kpi-label">Tasa de retención 90d</div><div class="an-kpi-val" style="color:var(--accent)">94<span style="font-size:1.2rem;font-weight:400">%</span></div><div class="an-kpi-delta up">↑ +6% vs trimestre anterior</div></div><div class="an-kpi-icon" style="background:rgba(0,229,160,.1);color:var(--accent)">📈</div></div>
+          <div class="an-kpi"><div class="an-kpi-left"><div class="an-kpi-label">NPS empleados nuevos</div><div class="an-kpi-val">78</div><div class="an-kpi-delta up">↑ +12 pts vs anterior</div></div><div class="an-kpi-icon" style="background:rgba(0,184,255,.1);color:var(--accent2)">⭐</div></div>
+          <div class="an-kpi"><div class="an-kpi-left"><div class="an-kpi-label">Tiempo prom. onboarding</div><div class="an-kpi-val">8.2<span style="font-size:1.2rem;font-weight:400;color:var(--muted)">d</span></div><div class="an-kpi-delta up">↓ 5 días menos</div></div><div class="an-kpi-icon" style="background:rgba(245,158,11,.1);color:var(--warn)">⏱️</div></div>
+          <div class="an-kpi"><div class="an-kpi-left"><div class="an-kpi-label">Tareas completadas</div><div class="an-kpi-val" style="color:var(--purple)">87<span style="font-size:1.2rem;font-weight:400">%</span></div><div class="an-kpi-delta up">↑ Tasa de éxito</div></div><div class="an-kpi-icon" style="background:rgba(139,92,246,.1);color:var(--purple)">✅</div></div>
+        </div>
+        <div class="an-grid">
+          <div class="card an-card-wide">
+            <div class="card-header">
+              <h3>Ingresos por mes</h3>
+              <div style="display:flex;gap:.4rem">
+                <button class="ptab active" onclick="this.parentNode.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));this.classList.add('active')">6M</button>
+                <button class="ptab" onclick="this.parentNode.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));this.classList.add('active')">1A</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="an-bar-chart">
+                <div class="an-bc-row">
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:30%"><span class="an-bc-tip">3</span></div><span class="an-bc-lbl">Mar</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:50%"><span class="an-bc-tip">5</span></div><span class="an-bc-lbl">Abr</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:40%"><span class="an-bc-tip">4</span></div><span class="an-bc-lbl">May</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:70%"><span class="an-bc-tip">7</span></div><span class="an-bc-lbl">Jun</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:60%"><span class="an-bc-tip">6</span></div><span class="an-bc-lbl">Jul</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:90%"><span class="an-bc-tip">9</span></div><span class="an-bc-lbl">Ago</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:80%"><span class="an-bc-tip">8</span></div><span class="an-bc-lbl">Sep</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar hi" style="height:100%"><span class="an-bc-tip">11</span></div><span class="an-bc-lbl">Oct</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:95%"><span class="an-bc-tip">10</span></div><span class="an-bc-lbl">Nov</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar" style="height:80%"><span class="an-bc-tip">8</span></div><span class="an-bc-lbl">Dic</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar hi" style="height:100%"><span class="an-bc-tip">12</span></div><span class="an-bc-lbl">Ene</span></div>
+                  <div class="an-bc-col" onclick="verBarDetalle(this)" style="cursor:pointer"><div class="an-bc-bar hi" style="height:100%"><span class="an-bc-tip">12</span></div><span class="an-bc-lbl">Mar</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Progreso por área</h3></div>
+            <div class="card-body">
+              <div class="an-dept-list">
+                <div class="an-dept-row"><span class="an-dept-name">RRHH</span><div class="an-dept-bar-wrap"><div class="an-dept-fill" style="width:82%"></div></div><span class="an-dept-pct">82%</span><span class="an-dept-emp">0 emp.</span></div>
+                <div class="an-dept-row"><span class="an-dept-name">Ventas</span><div class="an-dept-bar-wrap"><div class="an-dept-fill red" style="width:30%"></div></div><span class="an-dept-pct">30%</span><span class="an-dept-emp">0 emp.</span></div>
+                <div class="an-dept-row"><span class="an-dept-name">Marketing</span><div class="an-dept-bar-wrap"><div class="an-dept-fill warn" style="width:48%"></div></div><span class="an-dept-pct">48%</span><span class="an-dept-emp">0 emp.</span></div>
+                <div class="an-dept-row"><span class="an-dept-name">Legal &amp; Fin.</span><div class="an-dept-bar-wrap"><div class="an-dept-fill" style="width:95%"></div></div><span class="an-dept-pct">95%</span><span class="an-dept-emp">0 emp.</span></div>
+                <div class="an-dept-row"><span class="an-dept-name">Producto</span><div class="an-dept-bar-wrap"><div class="an-dept-fill" style="width:70%"></div></div><span class="an-dept-pct">70%</span><span class="an-dept-emp">0 emp.</span></div>
+                <div class="an-dept-row"><span class="an-dept-name">Comunicación</span><div class="an-dept-bar-wrap"><div class="an-dept-fill warn" style="width:40%"></div></div><span class="an-dept-pct">40%</span><span class="an-dept-emp">0 emp.</span></div>
+                <div class="an-dept-row"><span class="an-dept-name">Resp. Social</span><div class="an-dept-bar-wrap"><div class="an-dept-fill" style="width:75%"></div></div><span class="an-dept-pct">75%</span><span class="an-dept-emp">0 emp.</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Funnel de onboarding</h3></div>
+            <div class="card-body">
+              <div class="an-funnel">
+                <div class="an-funnel-row"><div class="an-funnel-label">Iniciaron</div><div class="an-funnel-bar-wrap"><div class="an-funnel-bar" style="width:100%;background:var(--accent)"></div></div><span class="an-funnel-num">47</span></div>
+                <div class="an-funnel-row"><div class="an-funnel-label">Semana 1</div><div class="an-funnel-bar-wrap"><div class="an-funnel-bar" style="width:85%;background:#00b8ff"></div></div><span class="an-funnel-num">40</span></div>
+                <div class="an-funnel-row"><div class="an-funnel-label">Semana 2</div><div class="an-funnel-bar-wrap"><div class="an-funnel-bar" style="width:72%;background:#3b82f6"></div></div><span class="an-funnel-num">34</span></div>
+                <div class="an-funnel-row"><div class="an-funnel-label">Mes 1</div><div class="an-funnel-bar-wrap"><div class="an-funnel-bar" style="width:55%;background:#8b5cf6"></div></div><span class="an-funnel-num">26</span></div>
+                <div class="an-funnel-row"><div class="an-funnel-label">90 días</div><div class="an-funnel-bar-wrap"><div class="an-funnel-bar" style="width:44%;background:#f59e0b"></div></div><span class="an-funnel-num">21</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card an-card-wide">
+            <div class="card-header"><h3>Riesgo de fallo en la tarea</h3><span style="font-size:.72rem;color:var(--muted)">Score predictivo · últimos 30d</span></div>
+            <div class="card-body">
+              <div id="an-risk-empty" style="text-align:center;padding:2rem;color:var(--muted);font-size:.83rem">
+                <div style="font-size:1.5rem;margin-bottom:.4rem">🎯</div>
+                No hay datos de riesgo aún. Se cargarán con los empleados.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ALERTAS -->
+  <div id="page-alertas" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Alertas</h1>
+          <p>3 críticas · 4 pendientes</p>
+        </div>
+        <div class="topbar-right"><button class="menu-toggle" id="menu-toggle"
+            onclick="toggleSidebar()"><span></span><span></span><span></span></button><button class="tb-btn ghost" onclick="openModal('config-alertas')">⚙ Configurar alertas</button><button class="tb-btn" onclick="marcarLeidas()">✓ Marcar leídas</button></div>
+      </div>
+      <div class="content">
+        <div class="section-title alertas-title crit-title">Críticas <span class="cnt">3</span></div>
+        <div class="alert-card crit" onclick="verAlertaDetalle(this)" style="cursor:pointer">
+          <div class="alert-icon-wrap ai-red">🔴</div>
+          <div class="alert-body">
+            <div class="alert-title">Carlos Flores — Sin actividad por 3 días</div>
+            <div class="alert-desc">Está en el Día 12 de onboarding con solo 18% de completitud. Riesgo alto de fallo en la tarea
+              según el modelo predictivo.</div>
+            <div class="alert-meta"><span class="pill p-red">Alta prioridad</span><span class="alert-time">Hace 2
+                horas</span></div>
+          </div>
+          <div class="alert-actions"><button class="act-btn primary" onclick="alertaContactar('Carlos Flores')">Contactar</button><button class="act-btn" onclick="alertaResolver(this)">Resolver</button></div>
+        </div>
+        <div class="alert-card crit style="margin-bottom:1rem"" onclick="verAlertaDetalle(this)" style="margin-bottom:1rem;cursor:pointer">
+          <div class="alert-icon-wrap ai-red">⚠️</div>
+          <div class="alert-body">
+            <div class="alert-title">María Fernández — Documentos sin firmar</div>
+            <div class="alert-desc">El contrato y el NDA llevan 5 días sin firma digital. Esto bloquea el avance del
+              flujo legal.</div>
+            <div class="alert-meta"><span class="pill p-red">Bloqueo legal</span><span class="alert-time">Hace 5
+                horas</span></div>
+          </div>
+          <div class="alert-actions"><button class="act-btn primary" onclick="alertaRecordatorio('María Fernández')">Recordatorio</button><button class="act-btn" onclick="alertaResolver(this)">Resolver</button></div>
+        </div>
+        <div class="alert-card crit style="margin-bottom:2rem"" onclick="verAlertaDetalle(this)" style="margin-bottom:1rem;cursor:pointer">
+          <div class="alert-icon-wrap ai-red">🚨</div>
+          <div class="alert-body">
+            <div class="alert-title">Integración Workday — Error de sincronización</div>
+            <div class="alert-desc">Falla en la última sincronización de datos. 3 empleados podrían tener información
+              desactualizada.</div>
+            <div class="alert-meta"><span class="pill p-red">Sistema</span><span class="alert-time">Hace 1 hora</span>
+            </div>
+          </div>
+          <div class="alert-actions"><button class="act-btn primary" onclick="navigate('integraciones')">Ver
+              integración</button><button class="act-btn">Ignorar</button></div>
+        </div>
+        <div class="section-title alertas-title warn-title">Advertencias <span class="cnt">4</span></div>
+        <div class="alert-card warn" onclick="verAlertaDetalle(this)" style="cursor:pointer">
+          <div class="alert-icon-wrap ai-yellow">📋</div>
+          <div class="alert-body">
+            <div class="alert-title">Sofía López — Perfil incompleto al 35%</div>
+            <div class="alert-desc">Faltan datos bancarios, foto de perfil y beneficios seleccionados. Lleva 9 días en
+              onboarding.</div>
+            <div class="alert-meta"><span class="pill p-yellow">Media prioridad</span><span class="alert-time">Hace 6
+                horas</span></div>
+          </div>
+          <div class="alert-actions"><button class="act-btn primary" onclick="alertaRecordatorio('Sofía López')">Recordatorio</button><button class="act-btn" onclick="alertaResolver(this)">Resolver</button></div>
+        </div>
+        <div class="alert-card warn" onclick="verAlertaDetalle(this)" style="cursor:pointer">
+          <div class="alert-icon-wrap ai-yellow">📅</div>
+          <div class="alert-body">
+            <div class="alert-title">3 empleados inician el lunes</div>
+            <div class="alert-desc">Roberto Jiménez, Camila Torres y Diego Morales. Sus flujos pre-onboarding están
+              pendientes de activar.</div>
+            <div class="alert-meta"><span class="pill p-yellow">Acción requerida</span><span
+                class="alert-time">Ayer</span></div>
+          </div>
+          <div class="alert-actions"><button class="act-btn primary" onclick="navigate('flujos')">Activar
+              flujos</button><button class="act-btn">Más tarde</button></div>
+        </div>
+        <div class="section-title alertas-title info-title" style="margin-top:1.5rem">Informativas <span class="cnt">2</span></div>
+        <div class="alert-card info" onclick="verAlertaDetalle(this)" style="cursor:pointer">
+          <div class="alert-icon-wrap ai-blue">📊</div>
+          <div class="alert-body">
+            <div class="alert-title">Reporte mensual disponible</div>
+            <div class="alert-desc">El reporte de febrero está listo. 47 empleados procesados, NPS 78, tiempo promedio
+              8.2 días.</div>
+            <div class="alert-meta"><span class="pill p-blue">Informativo</span><span class="alert-time">Hoy</span>
+            </div>
+          </div>
+          <div class="alert-actions"><button class="act-btn primary" onclick="navigate('reportes')">Ver
+              reporte</button><button class="act-btn">Descartar</button></div>
+        </div>
+        <div class="alert-card resolved" onclick="verAlertaDetalle(this)" style="cursor:pointer">
+          <div class="alert-icon-wrap ai-gray">✅</div>
+          <div class="alert-body">
+            <div class="alert-title">Ana García — Módulo de bienvenida completado</div>
+            <div class="alert-desc">Completó el primer módulo con 100%. Tiempo: 45 minutos.</div>
+            <div class="alert-meta"><span class="pill p-gray">Resuelto</span><span class="alert-time">Hace 12 min</span>
+            </div>
+          </div>
+          <div class="alert-actions"><button class="act-btn">Ver detalle</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- REPORTES -->
+  <div id="page-reportes" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Reportes</h1>
+        </div>
+        <div class="topbar-right"><button class="menu-toggle" id="menu-toggle"
+            onclick="toggleSidebar()"><span></span><span></span><span></span></button><button class="tb-btn ghost" onclick="openModal('programar-reporte')">📅 Programar</button><button class="tb-btn" onclick="openModal('nuevo-reporte')">+ Nuevo reporte</button></div>
+      </div>
+      <div class="content">
+        <div class="grid-3">
+          <div class="report-card">
+            <div class="rc-top">
+              <div class="rc-icon rc-i1">📊</div><span class="scheduled-badge">📅 Mensual</span>
+            </div>
+            <div>
+              <div class="rc-title">Reporte de onboarding</div>
+              <div class="rc-desc">Completitud, tiempos, estados y métricas de todos los empleados del período.</div>
+            </div>
+            <div class="rc-meta"><span class="rc-date">Generado: 01 Mar 2026</span>
+              <div class="rc-btns"><button class="rc-btn" onclick="vistaPrevia(this)">Vista previa</button><button class="rc-btn dl" onclick="descargarReporte(this)">Descargar</button></div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="rc-top">
+              <div class="rc-icon rc-i2">📈</div>
+            </div>
+            <div>
+              <div class="rc-title">Analytics ejecutivo</div>
+              <div class="rc-desc">KPIs de retención, NPS, tasa de abandono y comparativa trimestral para C-level.</div>
+            </div>
+            <div class="rc-meta"><span class="rc-date">Generado: 28 Feb 2026</span>
+              <div class="rc-btns"><button class="rc-btn" onclick="vistaPrevia(this)">Vista previa</button><button class="rc-btn dl" onclick="descargarReporte(this)">Descargar</button></div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="rc-top">
+              <div class="rc-icon rc-i3">⚠️</div><span class="scheduled-badge">📅 Semanal</span>
+            </div>
+            <div>
+              <div class="rc-title">Riesgo de fallo en la tarea</div>
+              <div class="rc-desc">Empleados con señales de riesgo, score predictivo y acciones recomendadas.</div>
+            </div>
+            <div class="rc-meta"><span class="rc-date">Generado: 05 Mar 2026</span>
+              <div class="rc-btns"><button class="rc-btn" onclick="vistaPrevia(this)">Vista previa</button><button class="rc-btn dl" onclick="descargarReporte(this)">Descargar</button></div>
+            </div>
+          </div>
+
+          <div class="report-card">
+            <div class="rc-top">
+              <div class="rc-icon rc-i5">👥</div>
+            </div>
+            <div>
+              <div class="rc-title">Por departamento</div>
+              <div class="rc-desc">Comparativa de progreso, tiempos y retención por área y manager responsable.</div>
+            </div>
+            <div class="rc-meta"><span class="rc-date">Generado: 01 Mar 2026</span>
+              <div class="rc-btns"><button class="rc-btn" onclick="vistaPrevia(this)">Vista previa</button><button class="rc-btn dl" onclick="descargarReporte(this)">Descargar</button></div>
+            </div>
+          </div>
+          <div class="report-card" style="border-style:dashed;opacity:0.5;cursor:pointer">
+            <div class="rc-top">
+              <div class="rc-icon"
+                style="background:var(--surface2);font-size:1.3rem;border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center">
+                +</div>
+            </div>
+            <div>
+              <div class="rc-title">Reporte personalizado</div>
+              <div class="rc-desc">Creá un reporte con las métricas que más te importan.</div>
+            </div>
+            <div class="rc-meta"><span class="rc-date">Configurar</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Reportes recientes</h3>
+          </div>
+          <div class="recent-item">
+            <div class="ri-icon rc-i1">📊</div>
+            <div>
+              <div class="ri-name">Onboarding Febrero 2026.pdf</div>
+              <div class="ri-type">Reporte mensual</div>
+            </div><span class="ri-size">2.4 MB</span><span class="ri-date">01 Mar 2026</span>
+          </div>
+          <div class="recent-item">
+            <div class="ri-icon rc-i5">👥</div>
+            <div>
+              <div class="ri-name">Riesgo semana 9.xlsx</div>
+              <div class="ri-type">Riesgo de fallo en la tarea</div>
+            </div><span class="ri-size">890 KB</span><span class="ri-date">28 Feb 2026</span>
+          </div>
+          <div class="recent-item">
+            <div class="ri-icon rc-i2">📈</div>
+            <div>
+              <div class="ri-name">Ejecutivo Q4 2025.pdf</div>
+              <div class="ri-type">Analytics ejecutivo</div>
+            </div><span class="ri-size">4.1 MB</span><span class="ri-date">31 Dic 2025</span>
+          </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- INTEGRACIONES -->
+  <div id="page-integraciones" class="page app-page">
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Integraciones</h1>
+          <p>5 conectadas · 1 con error</p>
+        </div>
+        <div class="topbar-right"><button class="menu-toggle" id="menu-toggle"
+            onclick="toggleSidebar()"><span></span><span></span><span></span></button><button class="tb-btn" onclick="openModal('nueva-integracion')">+ Nueva integración</button></div>
+      </div>
+      <div class="content">
+        <div class="int-section-title">Conectadas</div>
+        <div class="int-grid">
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">📊</div>
+              <div class="int-status is-connected">Conectado</div>
+            </div>
+            <div class="sync-info">
+              <div class="sync-dot"></div>Sincronizado hace 2 minutos
+            </div>
+            <div class="int-name">Workday</div>
+            <div class="int-desc">Sistema de RRHH principal. Sincroniza empleados, datos de nómina y estructura
+              organizacional.</div>
+            <div class="int-meta">Última sync: 06 Mar · 47 empleados · 0 errores</div>
+            <div class="int-actions"><button class="int-btn" onclick="configurarIntegracion(this)">Configurar</button><button class="int-btn danger" onclick="desconectarIntegracion(this)">Desconectar</button></div>
+          </div>
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">🔍</div>
+              <div class="int-status is-error">Error de sync</div>
+            </div>
+            <div class="sync-info" style="color:var(--red)">
+              <div class="sync-dot" style="background:var(--red);animation:none"></div>Token expirado hace 3h
+            </div>
+            <div class="int-name">SAP SuccessFactors</div>
+            <div class="int-desc">Conecta con módulos de Performance, Learning y Recruitment de SAP para datos enriquecidos.</div>
+            <div class="int-meta" style="color:var(--red)">⚠️ 3 empleados con datos desactualizados</div>
+            <div class="int-actions"><button class="int-btn primary" onclick="reconectarSAP(this)">Reconectar</button><button class="int-btn" onclick="verLogsSAP()">Ver logs</button></div>
+          </div>
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">🟢</div>
+              <div class="int-status is-connected">Conectado</div>
+            </div>
+            <div class="sync-info">
+              <div class="sync-dot"></div>En tiempo real
+            </div>
+            <div class="int-name">Google Workspace</div>
+            <div class="int-desc">Crea cuentas de Gmail, Drive y Calendar automáticamente al incorporar un nuevo
+              empleado.</div>
+            <div class="int-meta">12 cuentas creadas este mes · 0 errores</div>
+            <div class="int-actions"><button class="int-btn" onclick="configurarIntegracion(this)">Configurar</button><button class="int-btn danger" onclick="desconectarIntegracion(this)">Desconectar</button></div>
+          </div>
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">💬</div>
+              <div class="int-status is-connected">Conectado</div>
+            </div>
+            <div class="sync-info">
+              <div class="sync-dot"></div>Sincronizado
+            </div>
+            <div class="int-name">Slack</div>
+            <div class="int-desc">Invita automáticamente a los canales correctos según rol. Envía notificaciones de
+              hitos.</div>
+            <div class="int-meta">Webhook activo · 24 mensajes enviados hoy</div>
+            <div class="int-actions"><button class="int-btn" onclick="configurarIntegracion(this)">Configurar</button><button class="int-btn danger" onclick="desconectarIntegracion(this)">Desconectar</button></div>
+          </div>
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">✍️</div>
+              <div class="int-status is-connected">Conectado</div>
+            </div>
+            <div class="sync-info">
+              <div class="sync-dot"></div>Activo
+            </div>
+            <div class="int-name">DocuSign</div>
+            <div class="int-desc">Firma digital de contratos, NDAs y documentos legales con validez en LATAM.</div>
+            <div class="int-meta">8 documentos firmados este mes</div>
+            <div class="int-actions"><button class="int-btn" onclick="configurarIntegracion(this)">Configurar</button><button class="int-btn danger" onclick="desconectarIntegracion(this)">Desconectar</button></div>
+          </div>
+        </div>
+        <div class="int-section-title">Disponibles para conectar</div>
+        <div class="int-grid">
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">🐼</div>
+              <div class="int-status is-inactive">No conectado</div>
+            </div>
+            <div class="int-name">BambooHR</div>
+            <div class="int-desc">Alternativa a Workday para empresas medianas. Incluye módulo de onboarding nativo.
+            </div>
+            <div class="int-actions"><button class="int-btn connect" onclick="conectarIntegracion(this)">Conectar</button></div>
+          </div>
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">🔷</div>
+              <div class="int-status is-inactive">No conectado</div>
+            </div>
+            <div class="int-name">Microsoft 365</div>
+            <div class="int-desc">Crea cuentas de Outlook, Teams y SharePoint al iniciar el onboarding.</div>
+            <div class="int-actions"><button class="int-btn connect" onclick="conectarIntegracion(this)">Conectar</button></div>
+          </div>
+          <div class="int-card">
+            <div class="int-card-top">
+              <div class="int-logo">🔗</div>
+              <div class="int-status is-inactive">No conectado</div>
+            </div>
+            <div class="int-name">API REST propia</div>
+            <div class="int-desc">Conectá cualquier sistema interno con nuestra API REST documentada.</div>
+            <div class="int-actions"><button class="int-btn connect" onclick="navigate('ajustes')">Configurar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- AJUSTES -->
+  <div id="page-ajustes" class="page app-page" style="overflow:hidden;height:100vh">
+    <div class="main" style="display:flex;flex-direction:column;height:100vh;overflow:hidden">
+      <div class="topbar" style="flex-shrink:0">
+        <div class="topbar-left">
+          <h1>Ajustes</h1>
+          <p>Configurá tu cuenta y organización</p>
+        </div>
+      </div>
+      <div class="settings-layout" style="flex:1;overflow:hidden">
+        <div class="settings-nav">
+          <div class="snav-item active" onclick="settingsTab(this,'org')">🏢 Organización</div>
+          <div class="snav-item" onclick="settingsTab(this,'cuenta')">👤 Mi cuenta</div>
+          <div class="snav-item" onclick="settingsTab(this,'equipo')">👥 Equipo</div>
+          <div class="snav-item" onclick="settingsTab(this,'notif')">🔔 Notificaciones</div>
+          <div class="snav-item" onclick="settingsTab(this,'api')">🔌 API &amp; Webhooks</div>
+        </div>
+        <div class="settings-content" id="settings-content">
+          <div id="st-org">
+            <div class="s-section">
+              <div class="s-section-header">
+                <h3>Información de la organización</h3>
+                <p>Datos que se muestran en el portal del empleado</p>
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Logo</div>
+                  <div class="s-sub">Formatos: PNG, SVG. Máx 500KB</div>
+                </div>
+                <div class="s-row-right"><div class="org-avatar" id="org-logo-preview" onclick="document.getElementById('logo-upload').click()" style="cursor:pointer" title="Click para cambiar logo">L<input type="file" id="logo-upload" accept="image/*" style="display:none" onchange="handleLogoUpload(this)"></div></div>
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Nombre de la empresa</div>
+                  <div class="s-sub">Visible para empleados</div>
+                </div><input class="s-input" value="LaborAr Technologies S.A." type="text">
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">País</div>
+                </div><select class="s-select">
+                  <option>Argentina 🇦🇷</option>
+                  <option>México 🇲🇽</option>
+                  <option>Brasil 🇧🇷</option>
+                  <option>Colombia 🇨🇴</option>
+                </select>
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Zona horaria</div>
+                </div><select class="s-select">
+                  <option>GMT-3 (Buenos Aires)</option>
+                  <option>GMT-5 (México)</option>
+                  <option>GMT-5 (Bogotá)</option>
+                </select>
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Idioma del portal</div>
+                </div><select class="s-select">
+                  <option>Español</option>
+                  <option>Inglés</option>
+                  <option>Português</option>
+                </select>
+              </div>
+              <div class="s-row" style="padding:1.2rem 1.5rem;border-top:1px solid var(--border)">
+                <div></div>
+                <button class="nav-cta" onclick="toast('Organización actualizada','ok')">Guardar cambios</button>
+              </div>
+            </div>
+          </div>
+          <div id="st-cuenta" style="display:none">
+            <div class="s-section">
+              <div class="s-section-header">
+                <h3>Mi cuenta</h3>
+                <p>Información personal y acceso</p>
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Nombre completo</div>
+                </div><input class="s-input" value="Laura Méndez" type="text">
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Email</div>
+                </div><input class="s-input" value="laura@laborar.com" type="text">
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Rol</div>
+                </div><select class="s-select">
+                  <option>RRHH</option>
+                  <option>Admin</option>
+                  <option>Viewer</option>
+                </select>
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Contraseña</div>
+                  <div class="s-sub">Última modificación: hace 45 días</div>
+                </div><button class="action-btn" onclick="openModal('cambiar-pass')">Cambiar contraseña</button>
+              </div>
+              <div class="s-row" style="padding:1.2rem 1.5rem;border-top:1px solid var(--border)">
+                <div></div>
+                <button class="nav-cta" onclick="guardarCuenta()">Guardar cambios</button>
+              </div>
+            </div>
+          </div>
+          <div id="st-equipo" style="display:none">
+            <div class="s-section">
+              <div class="s-section-header">
+                <h3>Miembros del equipo</h3>
+                <p>4 miembros · 1 pendiente de invitación</p>
+              </div>
+              <div class="member-row">
+                <div class="mem-av mem-av1">LM</div>
+                <div class="mem-info">
+                  <div class="n">Laura Méndez</div>
+                  <div class="e"><a href="/cdn-cgi/l/email-protection" class="__cf_email__"
+                      data-cfemail="b4d8d5c1c6d5f4d8d5d6dbc6d5c69ad7dbd9">[email&#160;protected]</a></div>
+                </div><span class="role-badge rb-admin">Admin</span><button class="action-btn"
+                  style="margin-left:auto" onclick="editarMiembro(this)">Editar</button>
+              </div>
+              <div class="member-row">
+                <div class="mem-av mem-av2">JR</div>
+                <div class="mem-info">
+                  <div class="n">Javier Romero</div>
+                  <div class="e"><a href="/cdn-cgi/l/email-protection" class="__cf_email__"
+                      data-cfemail="d7bdb6a1beb2a597bbb6b5b8a5b6a5f9b4b8ba">[email&#160;protected]</a></div>
+                </div><span class="role-badge rb-manager">Manager</span><button class="action-btn"
+                  style="margin-left:auto" onclick="editarMiembro(this)">Editar</button>
+              </div>
+              <div class="member-row">
+                <div class="mem-av mem-av3">VG</div>
+                <div class="mem-info">
+                  <div class="n">Valentina González</div>
+                  <div class="e"><a href="/cdn-cgi/l/email-protection" class="__cf_email__"
+                      data-cfemail="baccdbd6dffad6dbd8d5c8dbc894d9d5d7">[email&#160;protected]</a></div>
+                </div><span class="role-badge rb-manager">Manager</span><button class="action-btn"
+                  style="margin-left:auto" onclick="editarMiembro(this)">Editar</button>
+              </div>
+              <div class="member-row">
+                <div class="mem-av mem-av4">PC</div>
+                <div class="mem-info">
+                  <div class="n">Pedro Castro</div>
+                  <div class="e"><a href="/cdn-cgi/l/email-protection" class="__cf_email__"
+                      data-cfemail="9cecf9f8eef3dcf0fdfef3eefdeeb2fff3f1">[email&#160;protected]</a></div>
+                </div><span class="role-badge rb-viewer">Viewer</span><button class="action-btn"
+                  style="margin-left:auto" onclick="editarMiembro(this)">Editar</button>
+              </div>
+              <div class="s-row" style="padding:1.2rem 1.5rem">
+                <div>
+                  <div class="s-label">Invitar miembro</div>
+                </div>
+                <div style="display:flex;gap:0.5rem"><input class="s-input" placeholder="email@empresa.com" type="text"
+                    style="min-width:200px"><button class="tb-btn" onclick="invitarMiembro()">Invitar</button></div>
+              </div>
+            </div>
+          </div>
+          <div id="st-notif" style="display:none">
+            <div class="s-section">
+              <div class="s-section-header">
+                <h3>Notificaciones</h3>
+                <p>Controlá cuándo y cómo recibís alertas</p>
+              </div>
+              <div class="s-row" style="align-items:center">
+                <div>
+                  <div class="s-label">Riesgo de fallo en la tarea</div>
+                  <div class="s-sub">Cuando el modelo detecta señales de alerta</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
+                  <span class="notif-status-lbl" style="font-size:.72rem;font-weight:600;color:var(--accent)">Activo</span>
+                  <div class="notif-toggle on" onclick="toggleNotif(this)"></div>
+                </div>
+              </div>
+              <div class="s-row" style="align-items:center">
+                <div>
+                  <div class="s-label">Empleado sin actividad</div>
+                  <div class="s-sub">Después de N días sin acceso</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
+                  <span class="notif-status-lbl" style="font-size:.72rem;font-weight:600;color:var(--accent)">Activo</span>
+                  <div class="notif-toggle on" onclick="toggleNotif(this)"></div>
+                </div>
+              </div>
+              <div class="s-row" style="align-items:center">
+                <div>
+                  <div class="s-label">Nuevo empleado incorporado</div>
+                  <div class="s-sub">Desde integraciones externas</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
+                  <span class="notif-status-lbl" style="font-size:.72rem;font-weight:600;color:var(--accent)">Activo</span>
+                  <div class="notif-toggle on" onclick="toggleNotif(this)"></div>
+                </div>
+              </div>
+              <div class="s-row" style="align-items:center">
+                <div>
+                  <div class="s-label">Reporte semanal</div>
+                  <div class="s-sub">Resumen los lunes a las 9am</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
+                  <span class="notif-status-lbl" style="font-size:.72rem;font-weight:600;color:var(--accent)">Activo</span>
+                  <div class="notif-toggle on" onclick="toggleNotif(this)"></div>
+                </div>
+              </div>
+              <div class="s-row" style="align-items:center">
+                <div>
+                  <div class="s-label">Actualizaciones del producto</div>
+                  <div class="s-sub">Novedades y mejoras de LaborAr</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">
+                  <span class="notif-status-lbl" style="font-size:.72rem;font-weight:600;color:var(--muted)">Inactivo</span>
+                  <div class="notif-toggle" onclick="toggleNotif(this)"></div>
+                </div>
+              </div>
+              <div class="s-row" style="padding:1.2rem 1.5rem;border-top:1px solid var(--border)">
+                <div></div>
+                <button class="nav-cta" onclick="toast('Preferencias de notificaciones guardadas','ok')">Guardar cambios</button>
+              </div>
+            </div>
+          </div>
+          <div id="st-ia" style="display:none">
+            <div class="s-section">
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Idioma por defecto</div>
+                </div><select class="s-select">
+                  <option>Español (Argentina)</option>
+                  <option>Inglés</option>
+                </select>
+              </div>
+              <div class="s-row">
+          <div id="st-api" style="display:none">
+            <div class="s-section">
+              <div class="s-section-header">
+                <h3>API &amp; Webhooks</h3>
+                <p>Integrá LaborAr con tus sistemas</p>
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">API Key</div>
+                  <div class="s-sub">No compartas esta clave</div>
+                </div><input class="s-input" value="sk_live_•••••••••••••••••••••••" type="password">
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Webhook URL</div>
+                  <div class="s-sub">Para eventos en tiempo real</div>
+                </div><input class="s-input" placeholder="https://tu-sistema.com/webhook" type="text">
+              </div>
+              <div class="s-row">
+                <div>
+                  <div class="s-label">Documentación</div>
+                </div><button class="action-btn" onclick="openModal('ver-docs')">Ver docs →</button>
+              </div>
+            </div>
+          </div>
+
+<!-- MODAL GLOBAL -->
+<div id="global-modal" onclick="if(event.target===this)closeModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:center;justify-content:center;padding:1rem">
+  <div id="global-modal-box" style="background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2rem;max-width:500px;width:100%;position:relative;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <button onclick="closeModal()" style="position:absolute;top:1rem;right:1rem;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:.85rem;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--surface2)'">✕</button>
+    <div id="global-modal-content"></div>
+  </div>
+</div>
+
+<!-- MODAL EMPLEADO -->
+<div id="emp-modal" onclick="if(event.target===this)closeEmpModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2rem;max-width:520px;width:100%;position:relative;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <button onclick="closeEmpModal()" style="position:absolute;top:1rem;right:1rem;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:.85rem;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--surface2)'">✕</button>
+    <div id="emp-modal-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-wrap" style="position:fixed;bottom:6rem;right:1.5rem;z-index:11000;display:flex;flex-direction:column;gap:.5rem;align-items:flex-end;pointer-events:none"></div>
+
+
+<!-- LOGOUT CONFIRM MODAL -->
+<div id="logout-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20000;align-items:center;justify-content:center;padding:1rem" onclick="if(event.target===this)closeLogoutModal()">
+  <div style="background:var(--surface,#fff);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:28px 30px;max-width:360px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.12);position:relative;text-align:center">
+    <div style="width:48px;height:48px;border-radius:12px;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.4rem">🚪</div>
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:6px;color:var(--text,#1e1e1e)">Cerrar sesión</h3>
+    <p style="font-size:.83rem;color:var(--muted,#64748b);margin-bottom:22px;line-height:1.5">¿Estás seguro/a de que querés cerrar sesión?</p>
+    <div style="display:flex;gap:9px">
+      <button onclick="closeLogoutModal()" style="flex:1;padding:10px;border:1px solid var(--border,#e2e8f0);background:transparent;border-radius:7px;cursor:pointer;font-size:.88rem;color:var(--muted,#64748b);font-weight:600;transition:background .15s" onmouseover="this.style.background='rgba(0,0,0,.04)'" onmouseout="this.style.background='transparent'">Cancelar</button>
+      <button onclick="logoutUser()" style="flex:1;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:.88rem;font-weight:700;transition:background .15s" onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">Cerrar sesión</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+  <script src="modulos.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.lucide)lucide.createIcons();});</script>
+</body>
+
+</html>

@@ -392,7 +392,8 @@ app.get('/auth/google/callback', async (req, res) => {
     await query('UPDATE users SET last_login = NOW() WHERE id = $1', [user.id]);
 
     setRefreshCookie(res, refresh, remember);
-    res.redirect(`${FRONTEND_URL}#auth-callback?token=${access}`);
+    // El access token NO va en la URL — el frontend lo obtiene via /auth/refresh con la cookie httpOnly
+    res.redirect(`${FRONTEND_URL}#auth-callback`);
   } catch (e) {
     console.error('Google OAuth error:', e);
     res.redirect(`${process.env.FRONTEND_URL || 'http://localhost'}#login?error=google`);
